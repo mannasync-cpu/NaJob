@@ -1,0 +1,12 @@
+{
+  "country": "Nigeria",
+  "policies": [
+    {"leave_type": "Annual Leave", "max_leaves_allowed": 20, "carry_forward": true, "leave_allowance_eligible": true},
+    {"leave_type": "Sick Leave", "max_leaves_allowed": 12, "carry_forward": false, "medical_cert_required_after_days": 2},
+    {"leave_type": "Maternity Leave", "max_leaves_allowed": 112, "notes": "16 weeks paid maternity protection"},
+    {"leave_type": "Paternity Leave", "max_leaves_allowed": 14, "notes": "14 working days paid paternity leave"},
+    {"leave_type": "Compassionate Leave", "max_leaves_allowed": 5, "carry_forward": false},
+    {"leave_type": "Study / Exam Leave", "max_leaves_allowed": 5, "carry_forward": false},
+    {"leave_type": "NYSC Clearance / CDS", "max_leaves_allowed": 12, "notes": "For serving NYSC corps associates"}
+  ]
+}

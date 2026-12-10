@@ -1,0 +1,9 @@
+{
+  "name": "NaJob HR",
+  "short_name": "NaJob HR",
+  "description": "NaJob HR — Nigeria's Workforce & HR Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#14274E",
+  "background_color": "#FFFFFF"
+}

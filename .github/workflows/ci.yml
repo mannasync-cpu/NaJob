@@ -1,0 +1,283 @@
+name: Xjobs CI
+
+on:
+  push:
+    branches: [main, "release/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workspace-ci:
+    name: Workspace Lint, Brand, Build & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared workspace packages
+        run: pnpm run build:packages
+
+      - name: Verify centralized brand sync
+        run: pnpm brand:sync:check
+
+      - name: Verify brand palette, typography & literals
+        run: pnpm brand:check
+
+      - name: Run workspace TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Build all workspace packages and apps
+        run: pnpm build
+
+      - name: Run all workspace & script test suites
+        run: pnpm test
+
+      - name: Typecheck backup-restore tooling
+        run: >-
+          pnpm exec tsc --noEmit --target es2023 --module nodenext
+          --moduleResolution nodenext --strict --noUncheckedIndexedAccess
+          --verbatimModuleSyntax --esModuleInterop --skipLibCheck
+          infra/backup-restore/*.ts
+
+      - name: Run encrypted backup & restore recovery drill
+        run: pnpm exec vitest run --config infra/backup-restore/vitest.config.ts
+
+  android-build:
+    name: Android Capacitor Build & Unit Tests
+    runs-on: ubuntu-latest
+    needs: workspace-ci
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Setup Android SDK 36
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared workspace packages
+        run: pnpm run build:packages
+
+      - name: Build shared workspace dependencies
+        run: >-
+          pnpm --filter @xjobs/config build &&
+          pnpm --filter @xjobs/contracts build &&
+          pnpm --filter @xjobs/ui build
+
+      - name: Build mobile web bundle & sync Capacitor Android
+        run: pnpm --filter @xjobs/mobile android:sync
+
+      - name: Build Debug APK & run Android unit tests
+        working-directory: apps/mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug testDebugUnitTest --no-daemon
+
+      - name: Upload Android Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xjobs-android-debug-apk
+          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  ios-build:
+    name: iOS Capacitor SPM Build (macOS)
+    runs-on: macos-latest
+    needs: workspace-ci
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared workspace packages
+        run: pnpm run build:packages
+
+      - name: Build shared workspace dependencies
+        run: >-
+          pnpm --filter @xjobs/config build &&
+          pnpm --filter @xjobs/contracts build &&
+          pnpm --filter @xjobs/ui build
+
+      - name: Build mobile web bundle & sync Capacitor iOS (SPM)
+        run: pnpm --filter @xjobs/mobile ios:sync
+
+      - name: Ensure Xcode App scheme is generated
+        run: xcodebuild -project apps/mobile/ios/App/App.xcodeproj -list
+
+      - name: Resolve Swift Package Manager dependencies (CapApp-SPM)
+        run: >-
+          xcodebuild -resolvePackageDependencies
+          -project apps/mobile/ios/App/App.xcodeproj
+          -scheme App
+          -clonedSourcePackagesDirPath apps/mobile/ios/App/.spm-cache
+
+      - name: Build unsigned iOS Release app bundle
+        run: >-
+          xcodebuild
+          -project apps/mobile/ios/App/App.xcodeproj
+          -scheme App
+          -configuration Release
+          -destination "generic/platform=iOS"
+          -derivedDataPath apps/mobile/ios/App/build
+          -clonedSourcePackagesDirPath apps/mobile/ios/App/.spm-cache
+          CODE_SIGNING_ALLOWED=NO
+          CODE_SIGNING_REQUIRED=NO
+          CODE_SIGN_IDENTITY=""
+          build
+
+      - name: Signed IPA Export (BVODAC Release Signing Gate)
+        if: ${{ vars.IOS_RELEASE_SIGNING_ENABLED == 'true' }}
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          for var_name in APPLE_TEAM_ID APPLE_CERTIFICATE_BASE64 APPLE_CERTIFICATE_PASSWORD APPLE_PROVISIONING_PROFILE_BASE64; do
+            if [ -z "${!var_name:-}" ]; then
+              echo "ERROR: IOS_RELEASE_SIGNING_ENABLED is 'true' but required secret ${var_name} is missing." >&2
+              exit 1
+            fi
+          done
+
+          KEYCHAIN_PATH="$RUNNER_TEMP/xjobs-signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 24)"
+          CERT_PATH="$RUNNER_TEMP/distribution.p12"
+          PROFILE_PATH="$RUNNER_TEMP/appstore.mobileprovision"
+          PROFILE_PLIST="$RUNNER_TEMP/profile.plist"
+          EXPORT_PLIST="$RUNNER_TEMP/ExportOptions.plist"
+          ARCHIVE_PATH="$RUNNER_TEMP/Xjobs.xcarchive"
+          EXPORT_DIR="$RUNNER_TEMP/ipa-export"
+          INSTALLED_PROFILE=""
+
+          cleanup() {
+            security delete-keychain "$KEYCHAIN_PATH" >/dev/null 2>&1 || true
+            rm -f "$CERT_PATH" "$PROFILE_PATH" "$PROFILE_PLIST" "$EXPORT_PLIST"
+            if [ -n "$INSTALLED_PROFILE" ]; then
+              rm -f "$INSTALLED_PROFILE"
+            fi
+          }
+          trap cleanup EXIT
+
+          echo "$APPLE_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
+          echo "$APPLE_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
+
+          security cms -D -i "$PROFILE_PATH" > "$PROFILE_PLIST"
+          PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$PROFILE_PLIST")"
+          PROFILE_NAME="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$PROFILE_PLIST")"
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          INSTALLED_PROFILE="$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+          cp "$PROFILE_PATH" "$INSTALLED_PROFILE"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -k "$KEYCHAIN_PATH" -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+
+          xcodebuild archive \
+            -project apps/mobile/ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$ARCHIVE_PATH" \
+            -clonedSourcePackagesDirPath apps/mobile/ios/App/.spm-cache \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
+            OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN_PATH"
+
+          cat > "$EXPORT_PLIST" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>teamID</key>
+            <string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.bvodac.xjobs</key>
+              <string>${PROFILE_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+          mkdir -p "$EXPORT_DIR"
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportPath "$EXPORT_DIR" \
+            -exportOptionsPlist "$EXPORT_PLIST"
+
+          if ! ls -1 "$EXPORT_DIR"/*.ipa >/dev/null 2>&1; then
+            echo "ERROR: xcodebuild -exportArchive completed without producing an .ipa artifact." >&2
+            exit 1
+          fi
+
+      - name: Upload signed iOS IPA artifact
+        if: ${{ vars.IOS_RELEASE_SIGNING_ENABLED == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: xjobs-ios-release-ipa
+          path: ${{ runner.temp }}/ipa-export/*.ipa
+          if-no-files-found: error

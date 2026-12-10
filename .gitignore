@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+.turbo/
+*.tsbuildinfo
+
+# Environment files (keep template)
+.env
+.env.*
+!.env.example
+.firebaserc
+.firebase/
+__pycache__/
+*.py[cod]
+
+# Local DB & Uploads
+.pglite-data/
+storage/
+uploads/
+
+# Test & coverage artifacts
+coverage/
+playwright-report/
+test-results/
+
+# Mobile native build artifacts
+.gradle/
+apps/mobile/android/build/
+apps/mobile/android/.gradle/
+apps/mobile/android/app/build/
+apps/mobile/android/local.properties
+apps/mobile/android/app/src/main/assets/public/
+apps/mobile/ios/App/App/public/
+apps/mobile/ios/App/Pods/
+apps/mobile/ios/App/build/
+*.ipa
+*.apk
+*.aab
+
+# OS / Editor
+.DS_Store
+Thumbs.db

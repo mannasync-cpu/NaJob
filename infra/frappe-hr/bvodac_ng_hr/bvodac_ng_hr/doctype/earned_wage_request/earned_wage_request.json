@@ -1,0 +1,21 @@
+{
+  "doctype": "DocType",
+  "name": "Earned Wage Request",
+  "module": "BVODAC NG HR",
+  "custom": 0,
+  "is_submittable": 1,
+  "autoname": "format:EWA-{YYYY}-{#####}",
+  "fields": [
+    {"fieldname": "employee", "fieldtype": "Link", "label": "Employee", "options": "Employee", "reqd": 1},
+    {"fieldname": "company", "fieldtype": "Link", "label": "Company", "options": "Company", "reqd": 1},
+    {"fieldname": "payroll_month", "fieldtype": "Data", "label": "Payroll Month", "reqd": 1},
+    {"fieldname": "accrued_net_to_date", "fieldtype": "Currency", "label": "Accrued Net To Date", "read_only": 1},
+    {"fieldname": "requested_amount", "fieldtype": "Currency", "label": "Requested Amount", "reqd": 1},
+    {"fieldname": "currency", "fieldtype": "Link", "label": "Currency", "options": "Currency", "default": "NGN"},
+    {"fieldname": "status", "fieldtype": "Select", "label": "Status", "options": "Draft\nApproved\nDisbursed\nRecovered\nRejected", "default": "Draft"}
+  ],
+  "permissions": [
+    {"role": "Employee", "read": 1, "write": 1, "create": 1},
+    {"role": "HR Manager", "read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1}
+  ]
+}

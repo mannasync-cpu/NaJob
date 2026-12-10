@@ -1,0 +1,38 @@
+{
+  "name": "xjobs-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Godswill Olemgbe",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mannasync-cpu/NaJob.git"
+  },
+  "type": "module",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "scripts": {
+    "prepare": "pnpm run build:packages",
+    "build:packages": "pnpm --filter \"./packages/*\" --filter @xjobs/api build",
+    "build": "pnpm run build:packages && pnpm -r build",
+    "typecheck": "pnpm run build:packages && pnpm -r typecheck",
+    "test": "pnpm run build:packages && pnpm -r test && vitest run --config scripts/vitest.config.ts",
+    "test:scripts": "vitest run --config scripts/vitest.config.ts",
+    "brand:sync": "tsx scripts/sync-brand.ts",
+    "brand:sync:check": "tsx scripts/sync-brand.ts --check",
+    "brand:check": "tsx scripts/check-brand.ts",
+    "db:generate": "pnpm --filter @xjobs/db db:generate",
+    "db:migrate": "pnpm run build:packages && pnpm --filter @xjobs/db db:migrate",
+    "db:seed": "pnpm run build:packages && pnpm --filter @xjobs/db db:seed"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

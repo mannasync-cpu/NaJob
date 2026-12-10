@@ -1,0 +1,9 @@
+node_modules/
+reports/
+test-results/
+playwright-report/
+blob-report/
+.vitest/
+*.tsbuildinfo
+.env
+.env.local

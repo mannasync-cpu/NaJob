@@ -1,0 +1,33 @@
+FROM node:24-slim AS builder
+WORKDIR /app
+
+ARG NEXT_PUBLIC_API_URL=https://api.xjobs.ng
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+
+RUN corepack enable && corepack prepare pnpm@11.9.0 --activate
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages/config/package.json packages/config/
+COPY packages/contracts/package.json packages/contracts/
+COPY packages/db/package.json packages/db/
+COPY packages/email/package.json packages/email/
+COPY packages/payments/package.json packages/payments/
+COPY packages/ui/package.json packages/ui/
+COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/
+
+RUN pnpm install --frozen-lockfile --filter @xjobs/web...
+
+COPY packages ./packages
+COPY apps/web ./apps/web
+
+RUN rm -rf apps/web/src/__tests__ && \
+    pnpm --filter @xjobs/config build && \
+    pnpm --filter @xjobs/contracts build && \
+    pnpm --filter @xjobs/ui build && \
+    pnpm --filter @xjobs/web build
+
+WORKDIR /app/apps/web
+ENV NODE_ENV=production
+EXPOSE 3000
+CMD ["./node_modules/.bin/next", "start", "-H", "0.0.0.0"]

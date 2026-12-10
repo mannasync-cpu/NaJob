@@ -1,0 +1,35 @@
+@import "@xjobs/ui/fonts.css";
+@import "@xjobs/ui/tokens.css";
+@import "@xjobs/ui/theme.css";
+@source "../";
+
+:root {
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--color-surface-muted);
+  color: var(--color-ink);
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}

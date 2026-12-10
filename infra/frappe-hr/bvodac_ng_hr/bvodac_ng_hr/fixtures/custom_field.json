@@ -1,0 +1,19 @@
+[
+  {"doctype": "Custom Field", "name": "Employee-nin_number", "dt": "Employee", "fieldname": "nin_number", "label": "National Identification Number (NIN)", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Employee-bvn_number", "dt": "Employee", "fieldname": "bvn_number", "label": "Bank Verification Number (BVN)", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Employee-tax_identification_number", "dt": "Employee", "fieldname": "tax_identification_number", "label": "PAYE Tax ID (TIN)", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Employee-pfa_name", "dt": "Employee", "fieldname": "pfa_name", "label": "Pension Fund Administrator (PFA)", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Employee-rsa_pin", "dt": "Employee", "fieldname": "rsa_pin", "label": "PenCom RSA PIN", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Employee-nhf_number", "dt": "Employee", "fieldname": "nhf_number", "label": "NHF Account Number", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Employee-nhf_applicable", "dt": "Employee", "fieldname": "nhf_applicable", "label": "NHF Deduction Applicable (2.5% Basic)", "fieldtype": "Check", "default": "1", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Employee-nhia_number", "dt": "Employee", "fieldname": "nhia_number", "label": "NHIA / HMO Enrollee ID", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Employee-annual_rent_declared", "dt": "Employee", "fieldname": "annual_rent_declared", "label": "Declared Annual Rent (NTA 2025 Relief)", "fieldtype": "Currency", "default": "0", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Employee-group_life_policy_ref", "dt": "Employee", "fieldname": "group_life_policy_ref", "label": "Group Life Policy Reference (3x Emolument)", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Employee-ndpa_consent_version", "dt": "Employee", "fieldname": "ndpa_consent_version", "label": "NDPA 2023 Consent Version", "fieldtype": "Data", "default": "1.0.0", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Employee-xjobs_candidate_id", "dt": "Employee", "fieldname": "xjobs_candidate_id", "label": "BVODAC Recruit Candidate Ref", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Company-cac_rc_number", "dt": "Company", "fieldname": "cac_rc_number", "label": "CAC RC / BN Number", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Company-company_tin", "dt": "Company", "fieldname": "company_tin", "label": "Company FIRS TIN", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Company-nsitf_employer_code", "dt": "Company", "fieldname": "nsitf_employer_code", "label": "NSITF Employer Registration Code", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Company-itf_employer_code", "dt": "Company", "fieldname": "itf_employer_code", "label": "ITF Employer Registration Code", "fieldtype": "Data", "module": "BVODAC NG HR"},
+  {"doctype": "Custom Field", "name": "Company-pencom_employer_code", "dt": "Company", "fieldname": "pencom_employer_code", "label": "PenCom Employer Code", "fieldtype": "Data", "module": "BVODAC NG HR"}
+]

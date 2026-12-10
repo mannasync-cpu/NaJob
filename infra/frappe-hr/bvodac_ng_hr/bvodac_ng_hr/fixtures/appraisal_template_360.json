@@ -1,0 +1,10 @@
+{
+  "doctype": "Appraisal Template",
+  "template_title": "BVODAC 360 KPI & Competency Appraisal (NG)",
+  "goals": [
+    {"kra": "Role KPI Delivery & Operational SLAs", "per_weightage": 40},
+    {"kra": "Quality, Regulatory & NDPA Compliance", "per_weightage": 20},
+    {"kra": "Cross-Functional Collaboration & Peer 360 Feedback", "per_weightage": 20},
+    {"kra": "Continuous Learning & Academy Upskilling", "per_weightage": 20}
+  ]
+}

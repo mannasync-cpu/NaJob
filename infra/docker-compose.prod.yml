@@ -1,0 +1,132 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-xjobs_prod}
+      POSTGRES_USER: ${POSTGRES_USER:-xjobs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required}
+    volumes:
+      - xjobs_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-xjobs} -d ${POSTGRES_DB:-xjobs_prod}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  xjobs-api:
+    build:
+      context: ..
+      dockerfile: infra/docker/Dockerfile.api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - ../.env
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      APP_ENV: ${APP_ENV:-production}
+      DB_MODE: postgres
+      DATABASE_URL: postgresql://${POSTGRES_USER:-xjobs}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-xjobs_prod}
+      TRUST_PROXY: "true"
+      PORT: "4000"
+    volumes:
+      - xjobs_uploads:/app/storage
+    ports:
+      - "127.0.0.1:4000:4000"
+
+  xjobs-web:
+    build:
+      context: ..
+      dockerfile: infra/docker/Dockerfile.web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.xjobs.ng}
+    restart: unless-stopped
+    depends_on:
+      - xjobs-api
+    environment:
+      NODE_ENV: production
+      API_URL: http://xjobs-api:4000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.xjobs.ng}
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  frappe-mariadb:
+    image: mariadb:10.6
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+    environment:
+      MARIADB_ROOT_PASSWORD: ${FRAPPE_DB_ROOT_PASSWORD:?FRAPPE_DB_ROOT_PASSWORD required}
+    volumes:
+      - frappe_mariadb_data:/var/lib/mysql
+
+  frappe-redis-cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  frappe-redis-queue:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  frappe-backend:
+    build:
+      context: ./frappe-hr
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - frappe-mariadb
+      - frappe-redis-cache
+      - frappe-redis-queue
+    volumes:
+      - frappe_sites:/home/frappe/frappe-bench/sites
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  frappe-worker:
+    build:
+      context: ./frappe-hr
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - frappe-backend
+    command: bench worker --queue default,long,short
+    volumes:
+      - frappe_sites:/home/frappe/frappe-bench/sites
+
+  frappe-scheduler:
+    build:
+      context: ./frappe-hr
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - frappe-backend
+    command: bench schedule
+    volumes:
+      - frappe_sites:/home/frappe/frappe-bench/sites
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - xjobs-api
+      - xjobs-web
+      - frappe-backend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  xjobs_pg_data:
+  xjobs_uploads:
+  frappe_mariadb_data:
+  frappe_sites:
+  caddy_data:
+  caddy_config:

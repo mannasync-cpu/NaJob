@@ -1,0 +1,39 @@
+/* BVODAC Recruit & Frappe HR Theme — Navy #14274E, Crimson #D52D3A, strictly zero green/teal */
+:root {
+  --primary: #14274E;
+  --primary-color: #14274E;
+  --btn-primary-bg: #14274E;
+  --btn-primary-hover-bg: #0F1E3D;
+  --bvodac-navy: #14274E;
+  --bvodac-crimson: #D52D3A;
+  --bvodac-surface-muted: #F3F5F8;
+  --bvodac-slate: #64748B;
+  --bvodac-ink: #252B36;
+}
+
+.navbar,
+.navbar-default {
+  background-color: #14274E !important;
+  border-bottom: 2px solid #D52D3A !important;
+}
+
+.navbar .navbar-brand,
+.navbar a {
+  color: #FFFFFF !important;
+}
+
+.btn-primary {
+  background-color: #14274E !important;
+  border-color: #14274E !important;
+  color: #FFFFFF !important;
+}
+
+.btn-primary:hover {
+  background-color: #0F1E3D !important;
+}
+
+.indicator-pill.blue,
+.indicator-pill.navy {
+  background-color: #E8EDF5 !important;
+  color: #14274E !important;
+}

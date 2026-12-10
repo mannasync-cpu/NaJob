@@ -1,0 +1,22 @@
+# Automatic Let's Encrypt TLS Reverse Proxy for BVODAC Recruit & Frappe HR/LMS
+# Set DOMAIN env var (e.g. DOMAIN=bvodacrecruit.com) before starting Caddy.
+
+{$WEB_DOMAIN:jobs.localhost} {
+	encode gzip zstd
+	reverse_proxy xjobs-web:3000
+}
+
+{$API_DOMAIN:api.localhost} {
+	encode gzip zstd
+	reverse_proxy xjobs-api:4000
+}
+
+{$HR_DOMAIN:hr.localhost} {
+	encode gzip zstd
+	reverse_proxy frappe-backend:8000
+}
+
+{$LMS_DOMAIN:academy.localhost} {
+	encode gzip zstd
+	reverse_proxy frappe-backend:8000
+}

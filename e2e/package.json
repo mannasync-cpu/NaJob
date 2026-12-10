@@ -1,0 +1,28 @@
+{
+  "name": "xjobs-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Standalone opaque-box E2E test harness for Xjobs (An Initiative of BVODAC Ltd)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:self": "node scripts/run-e2e.mjs --tier=self",
+    "test:tier1_2": "node scripts/run-e2e.mjs --tier=tier1_2",
+    "test:api": "node scripts/run-e2e.mjs --tier=tier1_2",
+    "test:tier3": "node scripts/run-e2e.mjs --tier=tier3",
+    "test:tier4": "node scripts/run-e2e.mjs --tier=tier4",
+    "test:browser": "node scripts/run-e2e.mjs --tier=browser",
+    "test:all": "node scripts/run-e2e.mjs --tier=all",
+    "list": "node scripts/run-e2e.mjs --list"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

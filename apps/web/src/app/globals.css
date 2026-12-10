@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "@xjobs/ui/tokens.css";
+@import "@xjobs/ui/fonts.css";
+@source "../";
+@source "../../../../packages/ui/src";
+
+@theme {
+  --color-*: initial;
+
+  --color-white: #FFFFFF;
+  --color-navy: #14274E;
+  --color-navy-hover: #0F1E3D;
+  --color-navy-tint: #E8EDF5;
+  --color-royal: #1E3A8A;
+  --color-royal-tint: #EFF6FF;
+  --color-crimson: #D52D3A;
+  --color-crimson-hover: #B8222E;
+  --color-crimson-tint: #FEE2E2;
+  --color-amber: #B45309;
+  --color-amber-tint: #FEF3C7;
+  --color-surface-muted: #F3F5F8;
+  --color-slate: #64748B;
+  --color-ink: #252B36;
+  --color-border: #E2E8F0;
+
+  --font-heading: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}

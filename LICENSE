@@ -1,0 +1,103 @@
+NaJob Community & Enterprise License (Version 1.0)
+
+Copyright (c) 2026 Godswill Olemgbe. All rights reserved.
+
+1. DEFINITIONS
+
+"Software" means the NaJob HR source code, object code, build scripts,
+configuration files, documentation, and any derivative works contained in or
+derived from this repository.
+
+"Licensor" means Godswill Olemgbe, creator and owner of NaJob HR.
+
+"Organization" means any company, corporation, limited liability entity,
+partnership, sole proprietorship, non-profit, government body, institution, or
+group of affiliated or commonly controlled entities. All affiliated or commonly
+controlled entities using the Software are aggregated and treated as a single
+Organization for purposes of Headcount measurement.
+
+"Headcount" means the total number of natural persons employed, contracted,
+managed, paid, tracked, or holding administrative or operator accounts within
+or on behalf of the Organization (including full-time staff, part-time staff,
+contractors, founders, HR operators, and system administrators).
+
+"Enterprise Use" means any of the following:
+(a) Production or operational use by an Organization whose Headcount exceeds
+    five (5) employees or staff members;
+(b) Deployment across multiple affiliated legal entities, franchises, or
+    enterprise divisions, or any deployment requiring enterprise governance or
+    SLA commitments;
+(c) Hosting, reselling, sublicensing, or providing the Software (or any
+    derivative work) to third parties as a Software-as-a-Service (SaaS), managed
+    HR or payroll bureau, or commercial service, regardless of Headcount; or
+(d) White-labeling or removing, obscuring, or altering Licensor's copyright,
+    brand, or license notices without Licensor's prior written consent.
+
+2. FREE COMMUNITY LICENSE GRANT (UP TO 5 EMPLOYEES / STAFF MEMBERS)
+
+Subject to full compliance with this License, Licensor grants to any
+Organization whose total Headcount does not exceed five (5) employees or staff
+members a worldwide, royalty-free, non-exclusive, non-transferable, revocable
+license to download, inspect, compile, modify, and self-host the Software solely
+for that Organization's own internal business operations.
+
+Any individual or Organization may also run the Software in non-production,
+local, or staging environments solely for evaluation, testing, or contributing
+patches back to the official NaJob HR repository.
+
+3. PAID ENTERPRISE LICENSE REQUIREMENT
+
+Any Organization whose Headcount exceeds five (5) employees or staff members, or
+that engages in any Enterprise Use, must obtain a valid paid NaJob Enterprise
+License from Licensor prior to such use.
+
+If an Organization lawfully using the Software under Section 2 grows past a
+Headcount of five (5) employees or staff members, it is granted a thirty (30)
+calendar day transition window from the date the sixth person is added to
+either purchase a paid NaJob Enterprise License or cease production use.
+
+To obtain a NaJob Enterprise License, contact:
+  Email:   support@najobhr.com
+  Website: https://najobhr.web.app
+
+4. SOURCE AVAILABILITY, CONTRIBUTIONS & RESTRICTIONS
+
+You may not:
+(a) Redistribute, sublicense, or re-license the Software or any derivative work
+    under an unrestricted open-source license (including MIT, Apache, BSD, GPL,
+    or AGPL) or on terms inconsistent with this License;
+(b) Offer the Software or any derivative work as a hosted, SaaS, white-label, or
+    commercial third-party service without a separate written Enterprise License;
+(c) Circumvent, split across accounts/entities, or misrepresent Organization
+    Headcount to evade paid Enterprise licensing.
+
+All copies and substantial portions of the Software must retain the copyright
+notice and this License in full.
+
+If you submit a pull request, patch, or other contribution to the official
+NaJob HR repository, you grant Licensor a perpetual, worldwide, royalty-free,
+sublicensable license to use, modify, and distribute your contribution under
+both this License and any paid NaJob Enterprise License.
+
+5. NO AUTOMATIC OPEN-SOURCE CONVERSION
+
+This License is a permanent source-available license. Nothing in this License
+shall be construed as an OSI-approved open-source license, and this Software does
+not convert automatically to an unrestricted open-source license over time.
+
+6. DISCLAIMER OF WARRANTY & LIMITATION OF LIABILITY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. IN NO EVENT
+SHALL LICENSOR OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DIRECT OR INDIRECT
+DAMAGES, LOSS OF DATA, LOSS OF PROFITS, OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+7. TERMINATION
+
+This License and the rights granted hereunder terminate automatically without
+notice if you breach any of its terms. Upon termination, you must immediately
+cease all use of the Software unless you cure the breach or obtain a valid
+paid NaJob Enterprise License within fifteen (15) days.
